@@ -1,0 +1,84 @@
+# op-xframework-migrate 批量迁移清单示例
+#
+# 用法:把本文件拷成 migrate.yaml 填写后传给 skill。
+# 方向由 (source 所属仓/源码形态, target) 自动判定。ref 可填 tag / branch / SHA;
+# 留空则取该仓当前 HEAD,但 skill 会解析成确定 SHA 写进报告。
+# repo 支持本地路径或 git URL:本地路径优先;不填则用 skill 内置官方默认 URL。
+# URL clone 默认使用 blobless full-history clone(`--filter=blob:none --no-checkout`),不是 `--depth 1`;
+# 这样才能按 branch / tag / SHA 切换版本,并保留历史对比能力。
+
+# 输出目录(新算子源码 + patches + apply.patch + MIGRATION_REPORT.md 落这里)
+out_dir: <xmig-output-dir>
+
+# 参考仓:可整体省略 repos 块,也可只填需要覆盖的项;local_path/url 留空字符串表示未提供。
+# 解析优先级:local_path > url > skill 内置官方默认 URL。
+# 内置默认:
+#   vllm-ascend     -> https://github.com/vllm-project/vllm-ascend.git
+#   sgl-kernel-npu  -> https://github.com/sgl-project/sgl-kernel-npu.git
+#   sglang-runtime  -> https://github.com/sgl-project/sglang.git
+repos:
+  vllm-ascend:
+    local_path: ""
+    url: ""
+  sgl-kernel-npu:
+    local_path: ""
+    url: ""
+  sglang-runtime:
+    local_path: ""
+    url: ""
+
+migrations:
+  # ⚠️ 迁移单位 = 单个「注册算子(schema 名)」,不是目录:
+  #   - 一个目录可能含多算子:sgl 的 lora/ 含 bgmv_expand/bgmv_shrink/sgmv_*/sgemm* 共 8 个,
+  #     且 bgmv_expand/bgmv_shrink 在 vllm-ascend 已存在(违反净新)→ 多算子目录要逐算子迁、逐个查净新。
+  #   - host .cpp 文件名未必等于算子名:如 alloc_extend 的 host 是 alloc_extend_tiling.cpp;
+  #     实际文件以源/目标仓 CMake + 注册文件列出的为准,skill 自动发现,勿假设 <op>/<op>.cpp。
+
+  # 例 1:sgl → vllm-ascend(tri_inv 在 vllm-ascend 不存在 → 净新)
+  #   注:tri_inv 是目录;schema=triangular_inverse、impl=tri_inv_col_sweep、
+  #   kernel=tri_inv_col_sweep_fp16/_fp32(2 个 dtype 核)—— 4 名不同,skill 自动解析。
+  - op: tri_inv                    # 源目录名(定位文件用)
+    source: sgl-kernel-npu
+    source_path: csrc/tri_inv
+    source_ref: "2026.05.01"       # 源版本(CalVer tag)
+    target: vllm-ascend
+    target_ref: v0.17.0rc1         # patch 锚定到此
+
+  # 例 2:同上,锚定 main(host 实为 alloc_extend_tiling.cpp,由 skill 发现)
+  - op: alloc_extend
+    source: sgl-kernel-npu
+    source_path: csrc/alloc_extend
+    target: vllm-ascend
+    target_ref: main
+
+  # 例 3:vllm-ascend → sgl(若 vllm-ascend 有 sgl 没有的算子;方向自动变 vllm-ascend2sgl)
+  # - op: <vllm-ascend 独有算子>
+  #   source: vllm-ascend
+  #   source_path: csrc/<op>
+  #   target: sgl-kernel-npu
+  #   target_ref: "2026.05.01"
+
+  # 例 4:Triton Python, vllm-ascend → SGLang runtime。
+  #   注意:target 是 sglang-runtime,不是 sgl-kernel-npu;落点是 python/sglang/srt/layers/triton_ops/。
+  # - op: rms_norm
+  #   kind: triton-python
+  #   source: vllm-ascend
+  #   source_path: vllm_ascend/ops/triton/rms_norm.py
+  #   source_ref: main
+  #   target: sglang-runtime
+  #   target_ref: main
+  #   entry: rms_norm
+  #   shapes:
+  #     - {tokens: 1, hidden: 7168, dtype: bf16}
+  #     - {tokens: 128, hidden: 7168, dtype: bf16}
+
+  # 例 5:Triton Python, SGLang runtime → vllm-ascend。
+  # - op: softcap
+  #   kind: triton-python
+  #   source: sglang-runtime
+  #   source_path: python/sglang/srt/layers/triton_ops/softcap.py
+  #   target: vllm-ascend
+  #   target_ref: main
+  #   entry: softcap
+
+# 批量同目标的多算子,patch 数不变(仍是该 target 的 ~3 个共享文件),只是每个 patch 追加多段。

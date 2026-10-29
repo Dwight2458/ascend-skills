@@ -1,0 +1,20 @@
+dataset,dataset_aliases,recommended_tool
+AIME2026,AIME 2026|AIME26|aime26|aime-2026|aime_2026,EvalScope
+C-Eval,C-Eval|ceval|CEval|C Eval|c-eval|C_Eval|c_eval,AISBench
+CC-OCR,CC-OCR|CCOCR|ccocr|CC OCR|cc-ocr|cc_ocr|CC_OCR,VLMEvalKit
+CharXiv (RQ),CharXiv (RQ)|CharXiv|charxiv|CharXivRQ|CharXiv RQ|charxiv rq|CharXiv-RQ|CharXiv_RQ|charxiv_rq|CharXiv(RQ)|charxiv(rq)|charxiv (rq)|CharXiv-(RQ)|CharXiv_(RQ)|CharXiv reasoning,VLMEvalKit
+Chinese-SimpleQA,Chinese-SimpleQA|CSimpleQA|c-simpleqa|C-SimpleQA|C_SimpleQA|ChineseSimpleQA|Chinese SimpleQA|chinese-simpleqa|Chinese_SimpleQA|chinese_simpleqa,EvalScope
+CountBench,CountBench|countbench|countbenchqa|CountBenchQA|CountBench QA,VLMEvalKit
+DynaMath,DynaMath|dynamath|Dyna Math|dyna_math,VLMEvalKit
+EmbSpatialBench,EmbSpatialBench|embspatialbench|EmbSpatial Bench|EmbSpatial-Bench|EmbSpatial_Bench,VLMEvalKit
+ERQA,ERQA|erqa|ERQA-Bench|ERQA_Bench|ERQA benchmark|Embodied Reasoning QA|Embodied Reasoning Question Answering,VLMEvalKit
+GPQA,GPQA|gpqa|GPQA main|gpqa_main|GPQA_main|GPQA experts|gpqa_experts|GPQA extended|GPQA_extended|gpqa_extended,AISBench
+GPQA-Diamond,GPQA-Diamond|GPQA-D|GPQADiamond|GPQA diamond|gpqa diamond|GPQA Diamond|gpqa-diamond|gpqa_diamond|GPQA_Diamond|GPQA_diamond,AISBench
+HMMT February 2025,HMMT February 2025|HMMTFeb25|HMMT Feb 25|hmmt feb 25|HMMT-Feb-25|HMMT2025Feb|HMMT_Feb_25|HMMT Feb 2025|HMMTFebruary2025|HMMT 2025 February|hmmt february 2025|HMMT-February-2025|hmmt_february_2025|HMMT_February_2025,EvalScope
+MLVU,MLVU|mlvu|MLVU dev|MLVU_dev|MLVU test|MLVU benchmark|MLVU_Benchmark|Multi Task Long Video Understanding|Multi-task Long Video Understanding,VLMEvalKit
+MMLU-Pro,MMLU-Pro|mmlupro|MMLUPro|MMLU Pro|mmlu-pro|mmlu_pro|MMLU_Pro,AISBench
+MMLU-Redux,MMLU-Redux|MMLURedux|MMLU Redux|mmlu-redux|MMLU_Redux|mmlu_redux,EvalScope
+RefSpatialBench,RefSpatialBench|refspatialbench|RefSpatial Bench|RefSpatial-Bench|refspatial_bench,VLMEvalKit
+SimpleQA,SimpleQA|simpleqa|Simple QA|simple_qa|SimpleQAVerified|simpleqa-verified|SimpleQA-Verified|SimpleQA_Verified,EvalScope
+VideoMMMU,VideoMMMU|videommmu|Video MMMU|video_mmmu,VLMEvalKit
+VlmsAreBlind,VlmsAreBlind|vlmsareblind|VLMsAreBlind|VLMs Are Blind|VLMs-are-blind|vlms_are_blind,VLMEvalKit

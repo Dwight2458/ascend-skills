@@ -1,0 +1,20 @@
+{
+  "op_name": "{{OpName}}",
+  "aclnn_prefix": "aclnn{{OpName}}",
+  "seed": 0,
+  "inputs": [
+    {"name": "{{input_name}}", "param_name": "{{input_param_name}}", "required": true}
+  ],
+  "outputs": [
+    {"name": "{{output_name}}", "param_name": "{{output_param_name}}"}
+  ],
+  "attrs": [],
+  "cases": [
+    {"id": 0, "shape": [8, 2048], "dtype": "float16", "label": "baseline"},
+    {"id": 1, "shape": [1, 64], "dtype": "float16", "label": "tiny"}
+  ],
+  "performance_cases": [
+    {"case_id": 0, "shape_class": "medium", "reason": "模板示例；生成时必须替换为真实代表 case"},
+    {"case_id": 1, "shape_class": "tiny/small", "reason": "模板示例；总 case 少于 5 时必须覆盖全部 case"}
+  ]
+}

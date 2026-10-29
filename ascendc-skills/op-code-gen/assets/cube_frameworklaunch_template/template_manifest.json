@@ -1,0 +1,231 @@
+{
+  "template_name": "cube_frameworklaunch_template",
+  "description": "Pure Cube host/kernel template for single-core and multi-core frameworklaunch generation. Keep Vector, Cube, and MIX on separate generation paths; choose the variant by design_plan.core_split_strategy.",
+  "template_scope": "cube_pure_matmul_base",
+  "supported_variants": [
+    "single_core",
+    "multi_core"
+  ],
+  "variant_selector": {
+    "design_plan_field": "core_split_strategy",
+    "mapping": {
+      "cube_single_core": "single_core",
+      "cube_multi_core": "multi_core"
+    }
+  },
+  "rendered_files": {
+    "common": [
+      {
+        "template": "common/op_host/tiling.h.tpl",
+        "output": "op_host/${op_name_snake}_tiling.h",
+        "placeholders": [
+          "__OP_NAME_CAMEL__",
+          "__OP_NAME_SNAKE__"
+        ]
+      },
+      {
+        "template": "common/op_kernel/tiling.h.tpl",
+        "output": "op_kernel/${op_name_snake}_tiling.h",
+        "placeholders": [
+          "__OP_NAME_CAMEL__",
+          "__OP_NAME_SNAKE__"
+        ]
+      },
+      {
+        "template": "common/op_host/def.cpp.tpl",
+        "output": "op_host/${op_name_snake}_def.cpp",
+        "placeholders": [
+          "__OP_NAME_CAMEL__",
+          "__INPUT_REGISTRATION_BLOCK__",
+          "__OUTPUT_REGISTRATION_BLOCK__",
+          "__AICORE_CONFIG_BLOCK__"
+        ]
+      },
+      {
+        "template": "common/op_host/infershape.cpp.tpl",
+        "output": "op_host/${op_name_snake}_infershape.cpp",
+        "placeholders": [
+          "__OP_NAME_CAMEL__",
+          "__INFER_SHAPE_BODY__",
+          "__INFER_DTYPE_BODY__"
+        ]
+      },
+      {
+        "template": "common/op_kernel/kernel_tiling_key.h.tpl",
+        "output": "op_kernel/${op_name_snake}_tiling_key.h",
+        "placeholders": [
+          "__OP_NAME_CAMEL__"
+        ]
+      }
+    ],
+    "single_core": [
+      {
+        "template": "single_core/op_host/tiling.cpp.tpl",
+        "output": "op_host/${op_name_snake}_tiling.cpp",
+        "placeholders": [
+          "__OP_NAME_CAMEL__",
+          "__OP_NAME_SNAKE__",
+          "__MM_A_TILING_DTYPE__",
+          "__MM_B_TILING_DTYPE__",
+          "__MM_C_TILING_DTYPE__",
+          "__MM_BIAS_TILING_DTYPE__",
+          "__BASE_M__",
+          "__BASE_N__"
+        ]
+      },
+      {
+        "template": "single_core/op_kernel/kernel.h.tpl",
+        "output": "op_kernel/${op_name_snake}.h",
+        "placeholders": [
+          "__OP_NAME_CAMEL__"
+        ]
+      },
+      {
+        "template": "single_core/op_kernel/kernel.cpp.tpl",
+        "output": "op_kernel/${op_name_snake}.cpp",
+        "placeholders": [
+          "__OP_NAME_CAMEL__",
+          "__OP_NAME_SNAKE__",
+          "__A_CPP_TYPE__",
+          "__B_CPP_TYPE__",
+          "__C_CPP_TYPE__",
+          "__BIAS_CPP_TYPE__"
+        ]
+      }
+    ],
+    "multi_core": [
+      {
+        "template": "multi_core/op_host/tiling.cpp.tpl",
+        "output": "op_host/${op_name_snake}_tiling.cpp",
+        "placeholders": [
+          "__OP_NAME_CAMEL__",
+          "__OP_NAME_SNAKE__",
+          "__MM_A_TILING_DTYPE__",
+          "__MM_B_TILING_DTYPE__",
+          "__MM_C_TILING_DTYPE__",
+          "__MM_BIAS_TILING_DTYPE__",
+          "__BASE_M__",
+          "__BASE_N__",
+          "__SINGLE_CORE_M__"
+        ]
+      },
+      {
+        "template": "multi_core/op_kernel/kernel.h.tpl",
+        "output": "op_kernel/${op_name_snake}.h",
+        "placeholders": [
+          "__OP_NAME_CAMEL__"
+        ]
+      },
+      {
+        "template": "multi_core/op_kernel/kernel.cpp.tpl",
+        "output": "op_kernel/${op_name_snake}.cpp",
+        "placeholders": [
+          "__OP_NAME_CAMEL__",
+          "__OP_NAME_SNAKE__",
+          "__A_CPP_TYPE__",
+          "__B_CPP_TYPE__",
+          "__C_CPP_TYPE__",
+          "__BIAS_CPP_TYPE__"
+        ]
+      }
+    ]
+  },
+  "placeholders": [
+    {
+      "name": "__OP_NAME_CAMEL__",
+      "required": true,
+      "description": "CamelCase op name, for example MatmulCustom."
+    },
+    {
+      "name": "__OP_NAME_SNAKE__",
+      "required": true,
+      "description": "snake_case kernel and host file stem, for example matmul_custom."
+    },
+    {
+      "name": "__INPUT_REGISTRATION_BLOCK__",
+      "required": true,
+      "description": "Multi-line Input(...) registration block. The default Cube baseline assumes a, b, bias inputs."
+    },
+    {
+      "name": "__OUTPUT_REGISTRATION_BLOCK__",
+      "required": true,
+      "description": "Multi-line Output(...) registration block. The default Cube baseline assumes a single c output."
+    },
+    {
+      "name": "__AICORE_CONFIG_BLOCK__",
+      "required": true,
+      "description": "One or more AICore config lines, for example this->AICore().AddConfig(\"ascend910b\");"
+    },
+    {
+      "name": "__INFER_SHAPE_BODY__",
+      "required": true,
+      "description": "InferShape function body. For plain matmul, this usually maps [M,K] x [K,N] to [M,N]."
+    },
+    {
+      "name": "__INFER_DTYPE_BODY__",
+      "required": true,
+      "description": "InferDataType function body."
+    },
+    {
+      "name": "__MM_A_TILING_DTYPE__",
+      "required": true,
+      "description": "matmul_tiling::DataType enum for A, for example matmul_tiling::DataType::DT_FLOAT16."
+    },
+    {
+      "name": "__MM_B_TILING_DTYPE__",
+      "required": true,
+      "description": "matmul_tiling::DataType enum for B."
+    },
+    {
+      "name": "__MM_C_TILING_DTYPE__",
+      "required": true,
+      "description": "matmul_tiling::DataType enum for C."
+    },
+    {
+      "name": "__MM_BIAS_TILING_DTYPE__",
+      "required": true,
+      "description": "matmul_tiling::DataType enum for Bias. If the op has no bias, remove bias-related lines from def/host/kernel after rendering."
+    },
+    {
+      "name": "__A_CPP_TYPE__",
+      "required": true,
+      "description": "C++ scalar type for A, for example half."
+    },
+    {
+      "name": "__B_CPP_TYPE__",
+      "required": true,
+      "description": "C++ scalar type for B."
+    },
+    {
+      "name": "__C_CPP_TYPE__",
+      "required": true,
+      "description": "C++ scalar type for C."
+    },
+    {
+      "name": "__BIAS_CPP_TYPE__",
+      "required": true,
+      "description": "C++ scalar type for Bias. Remove bias-related code if the op is bias-less."
+    },
+    {
+      "name": "__BASE_M__",
+      "required": true,
+      "description": "Base tile M used by MatmulApiTiling or MultiCoreMatmulTiling."
+    },
+    {
+      "name": "__BASE_N__",
+      "required": true,
+      "description": "Base tile N used by MatmulApiTiling or MultiCoreMatmulTiling."
+    },
+    {
+      "name": "__SINGLE_CORE_M__",
+      "required": false,
+      "description": "Max per-core M range for the multi-core variant; generated code clips it to min(value, AlignUp(M,16))."
+    }
+  ],
+  "manual_edit_notes": [
+    "This asset is intentionally Cube-only. If design_plan marks the op as MIX, do not use it.",
+    "The baseline keeps the sample's a/b/bias/c signature. For bias-less ops, remove the bias input plus host/kernel bias code after rendering.",
+    "Single-core and multi-core variants are split into different source folders on purpose. Do not merge their host/kernel bodies back together.",
+    "Dynamic/non-aligned Cube uses sample-style shared raw tiling struct in op_kernel/<op>_tiling.h plus REGISTER_TILING_DEFAULT in kernel entry; op_host/<op>_tiling.h intentionally only includes the shared struct and declares TilingFunc."
+  ]
+}
