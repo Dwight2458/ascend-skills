@@ -1,0 +1,4 @@
+interface:
+  display_name: "vLLM and AISBench Benchmark"
+  short_description: "Benchmark vLLM and measure prefix cache hits"
+  default_prompt: "Use $aisbench-benchmark to run an inference performance benchmark."
