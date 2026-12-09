@@ -505,6 +505,37 @@ pkill -f '[l]oad_balance_proxy_server_example.py'
 清理后**回读确认**时同理——宽 pattern 会把"命令行里含工号路径"的 `docker exec` 包装进程
 也数进来，于是永远判"有残留"（对照实验的 `70_sweep_pmu.sh` 因此误判过一整轮）。
 
+### D12. ★ A5 单机异卡 PD：单卡可见导致 ADXL P2P 超时 → 用板内直连 `ASCEND_LOCAL_COMM_RES`
+
+**现象**：A5（Atlas 850）单机 1P1D 中，P 与 D 分别通过 `ASCEND_RT_VISIBLE_DEVICES` 只暴露各自使用的单卡；
+Mooncake `TransferEngine` 初始化返回 `0`，但首次 P→D KV 传输阻塞约 30s 后失败：
+
+```
+HixlClient Exchange endpoint info failed (timeout: ~33000 ms)
+Mooncake transfer failed, ret: -1
+```
+
+**根因**：HIXL 的 `GenerateD2DEdges` 仅对当前进程可见的物理卡（`CollectVisiblePhyIds`）生成板内 D2D 边。
+单卡隔离时对端卡不在可见列表内（日志出现 `Skip D2D, peer npu_id=<id> is not visible`、`D2D result: matched=0`），
+于是回退到仅剩的 CLOS 平面端点（如 `plane_pg_0` / `superpod_0`）；若该平面未连通，端点交换即超时。
+
+**处置**：给 P 与 D 分别注入只含两卡板内直连端点的 `ASCEND_LOCAL_COMM_RES`，绕开可见卡过滤：
+
+1. **查板内直连端口**：从 `/usr/local/Ascend/driver/topo/950/atlas_850_1.json` 确认 P 卡与 D 卡之间的板内直连端口（支持 `UB_CTP`）。
+2. **取两端 EID**：从 `/etc/hccl_rootinfo.json`（或 HIXL `LogEndpointList` 日志）读取 P 卡与 D 卡对应直连端口的 EID（`<P_EID>`、`<D_EID>`）。
+3. **分别导出 `ASCEND_LOCAL_COMM_RES`**（`comm_id` 填本端 EID，`dst_eid` 填对端 EID）：
+
+```bash
+# Prefill 侧
+export ASCEND_LOCAL_COMM_RES='{"version":"1.3","net_instance_id":"superpod_0","endpoint_list":[{"protocol":"ub_ctp","comm_id":"<P_EID>","placement":"device","dst_eid":"<D_EID>","net_instance_id":"superpod_0"}]}'
+
+# Decode 侧（comm_id 与 dst_eid 互换）
+export ASCEND_LOCAL_COMM_RES='{"version":"1.3","net_instance_id":"superpod_0","endpoint_list":[{"protocol":"ub_ctp","comm_id":"<D_EID>","placement":"device","dst_eid":"<P_EID>","net_instance_id":"superpod_0"}]}'
+```
+
+4. **先跑门禁再起服务**：用双进程最小 `TransferEngine` 探针（两端分别设置对应的 `ASCEND_RT_VISIBLE_DEVICES` 与 `ASCEND_LOCAL_COMM_RES`）
+   执行一次 2 MiB `transfer_sync_read`，确认日志打印 `Set LocalCommRes to:...`、返回 `ret=0` 且接收数据逐字节一致后，再拉起 vLLM PD 服务。
+
 ---
 
 ## E. 测评

@@ -362,7 +362,11 @@ CANN 9.1.0 镜像 `ret=0`（能用），CANN 9.2.0 镜像 `ret=-1` 且报
 
 - 门禁不过时，**先换镜像/CANN 版本**，而不是去修网络或改启动参数；
 - NPU 网口 `link=DOWN` 这个现象可能同时存在却**不影响** PD——见
-  `references/pitfalls.md` 里"两件事都成立，别混淆"一节。
+  `references/pitfalls.md` 里"两件事都成立，别混淆"一节；
+- **A5 单机异卡 PD 若初始化成功但 P2P 传输 30s 超时**（`HixlClient Exchange endpoint info failed`）：
+  单卡 `ASCEND_RT_VISIBLE_DEVICES` 隔离会屏蔽对端卡的板内直连发现，按 `references/pitfalls.md` **D12**
+  给 P/D 分别配置只含板内直连 `ub_ctp` 端点的 `ASCEND_LOCAL_COMM_RES`，并先用双进程 `transfer_sync_read`
+  探针验证通过后再起服务。
 
 ### 进程归属标记（硬规则：服务进程必须能看出是谁的）
 
